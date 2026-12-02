@@ -896,6 +896,7 @@
             { id: 'camino', label: 'Camino', icon: ICONS.camino, action: () => navigate('camino', 'estado') },
             { id: 'archivo', label: 'Archivo', icon: ICONS.archivo, action: () => navigate('archivo', 'archivos') },
             { id: 'ayuda', label: 'Ayuda', icon: ICONS.ayuda, action: () => navigate('ayuda', 'estados') },
+            { id: 'prototipo3d', label: '3D', icon: ICONS.prototipo3d, action: () => navigate('prototipo3d', 'visor') },
             { id: 'entrar', label: 'Entrar', icon: ICONS.entrar, action: () => openSheet('ingreso') }
           ];
         } else if (role === 'observador') {
@@ -3423,15 +3424,16 @@
           html = renderAyuda();
         } else if (ui.tab === 'prototipo3d') {
           html = `
-            <section class="card" style="padding:14px 16px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <section class="card proto3d-card" style="padding:14px 16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
                 <div>
-                  <h2 style="margin:0;font-size:1.15rem;">Prototipo 3D interactivo · Maipo Vigía</h2>
-                  <p class="muted" style="margin:4px 0 0;font-size:0.92rem;">Heltec WiFi LoRa 32 V3 · 52 conexiones eléctricas verificadas · Pluviómetro PVC Ø75×600 mm</p>
+                  <h2 style="margin:0;font-size:1.1rem;">Prototipo 3D interactivo · Maipo Vigía</h2>
+                  <p class="muted" style="margin:4px 0 0;font-size:0.88rem;">Heltec WiFi LoRa 32 V3 · 52 conexiones verificadas · Pluviómetro PVC Ø75×600 mm</p>
                 </div>
-                <a class="btn btn-secondary" href="prototipo-3d.html" target="_blank" rel="noopener">Abrir pantalla completa</a>
+                <a class="btn btn-secondary" href="prototipo-3d.html" target="_blank" rel="noopener">Pantalla completa</a>
               </div>
               <iframe
+                class="proto3d-frame"
                 src="prototipo-3d.html"
                 title="Prototipo 3D interactivo Maipo Vigía"
                 style="width:100%;height:calc(100vh - 220px);min-height:640px;border:1px solid var(--border, #d0dad7);border-radius:10px;display:block;background:#e4ecf2;"

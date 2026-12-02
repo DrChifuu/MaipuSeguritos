@@ -1339,16 +1339,24 @@
         display: block;
       }
 
-      /* Barra inferior fija de 72px con 5 botones */
+      /* Barra inferior fija de 72px (soporta 5 o 6 botones) */
       .bottombar {
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
         height: 72px;
         flex-shrink: 0;
         background-color: var(--papel-alto);
         border-top: 2px solid var(--borde);
-        padding: 4px;
-        gap: 4px;
+        padding: 4px 2px;
+        gap: 2px;
+      }
+
+      .proto3d-card {
+        padding: 8px !important;
+      }
+      .proto3d-frame {
+        height: calc(100dvh - 190px) !important;
+        min-height: 460px !important;
       }
 
       .bottom-btn {
