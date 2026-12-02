@@ -177,6 +177,7 @@
         archivo: `<svg class="icon-24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h6l2 2h8v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z"/></svg>`,
         directiva: `<svg class="icon-24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 7v6c0 5 3.5 7.5 8 8 4.5-.5 8-3 8-8V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>`,
         ayuda: `<svg class="icon-24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2.2-2.5 4"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>`,
+        prototipo3d: `<svg class="icon-24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M12 12 20 7.5"/><path d="M12 12v9"/><path d="M12 12 4 7.5"/></svg>`,
         entrar: `<svg class="icon-24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`,
         mas: `<svg class="icon-24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>`,
         avisar: `<svg class="icon-24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>`,
@@ -582,6 +583,7 @@
           tabs.push({ id: 'directiva', label: 'Directiva', defaultSub: 'validar', icon: ICONS.directiva });
         }
         tabs.push({ id: 'ayuda', label: 'Ayuda', defaultSub: 'estados', icon: ICONS.ayuda });
+        tabs.push({ id: 'prototipo3d', label: 'Prototipo 3D', defaultSub: 'visor', icon: ICONS.prototipo3d });
         return tabs;
       }
 
@@ -3419,6 +3421,24 @@
           else html = renderDirectivaValidar();
         } else if (ui.tab === 'ayuda') {
           html = renderAyuda();
+        } else if (ui.tab === 'prototipo3d') {
+          html = `
+            <section class="card" style="padding:14px 16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+                <div>
+                  <h2 style="margin:0;font-size:1.15rem;">Prototipo 3D interactivo · Maipo Vigía</h2>
+                  <p class="muted" style="margin:4px 0 0;font-size:0.92rem;">Heltec WiFi LoRa 32 V3 · 52 conexiones eléctricas verificadas · Pluviómetro PVC Ø75×600 mm</p>
+                </div>
+                <a class="btn btn-secondary" href="prototipo-3d.html" target="_blank" rel="noopener">Abrir pantalla completa</a>
+              </div>
+              <iframe
+                src="prototipo-3d.html"
+                title="Prototipo 3D interactivo Maipo Vigía"
+                style="width:100%;height:calc(100vh - 220px);min-height:640px;border:1px solid var(--border, #d0dad7);border-radius:10px;display:block;background:#e4ecf2;"
+                allowfullscreen
+              ></iframe>
+            </section>
+          `;
         }
 
         container.innerHTML = html;
