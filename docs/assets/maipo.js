@@ -441,7 +441,16 @@
          5. ESTADO GLOBAL + PERSISTENCIA EN localStorage
          ------------------------------------------------------------------------ */
       let state = loadState();
+      let realStateBackup = null;
       if (!Array.isArray(state.uploadDrafts)) state.uploadDrafts = [];
+
+      function deepCloneState(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function isValidDemoId(id) {
+        return id === 'normal' || id === 'ambar' || id === 'rojo';
+      }
 
       function loadState() {
         const guardado = ALMACEN ? ALMACEN.cargar() : null;
@@ -454,6 +463,7 @@
       }
 
       function saveState() {
+        if (ui.demoScenario !== null) return;
         try {
           if (ALMACEN) ALMACEN.guardar(state);
         } catch (e) {
@@ -536,8 +546,107 @@
         kioscoFocusIdx: 0,
         kioscoPage: 0,
         kioscoTapCount: 0,
-        kioscoTimer: null
+        kioscoTimer: null,
+        /* Modo demostración (100 % en memoria) */
+        demoScenario: null
       };
+
+      function enterDemoScenario(id) {
+        const api = window.MV_ESCENARIOS;
+        if (!api || typeof api.crear !== 'function') {
+          showToast('Los escenarios de ejemplo no están disponibles.');
+          return;
+        }
+        const targetId = isValidDemoId(id) ? id : 'ambar';
+        if (realStateBackup === null) {
+          realStateBackup = deepCloneState(state);
+        }
+        state = migrarTiemposEstado(api.crear(targetId));
+        ui.demoScenario = targetId;
+        ui.firmaTiempos = estadoFirmaActual();
+        renderAll();
+        if (ui.kioscoActive) renderKiosco();
+      }
+
+      function exitDemoScenario() {
+        if (ui.demoScenario === null && realStateBackup === null) return;
+        if (realStateBackup !== null) {
+          state = realStateBackup;
+        }
+        realStateBackup = null;
+        ui.demoScenario = null;
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.has('demo')) {
+            url.searchParams.delete('demo');
+            const qs = url.searchParams.toString();
+            const nextUrl = url.pathname + (qs ? '?' + qs : '') + url.hash;
+            window.history.replaceState(null, '', nextUrl);
+          }
+        } catch (e) {}
+        ui.firmaTiempos = estadoFirmaActual();
+        renderAll();
+        if (ui.kioscoActive) renderKiosco();
+        showToast('Volviste a los datos reales.');
+      }
+
+      function toggleDemoScenario(defaultId) {
+        if (ui.demoScenario !== null) {
+          exitDemoScenario();
+        } else {
+          enterDemoScenario(defaultId || 'ambar');
+        }
+      }
+
+      function renderDemoBannerInto(el, isKiosco) {
+        if (!el) return;
+        if (ui.demoScenario === null) {
+          el.classList.add('hidden');
+          el.innerHTML = '';
+          return;
+        }
+        el.classList.remove('hidden');
+        const active = ui.demoScenario;
+        const botones = [
+          { id: 'normal', label: 'Normal' },
+          { id: 'ambar', label: 'Ámbar' },
+          { id: 'rojo', label: 'Rojo' }
+        ];
+        el.innerHTML = `
+          <div class="demo-banner-text">
+            <span class="demo-banner-badge">MODO DEMOSTRACIÓN</span>
+            <span class="demo-banner-sub"> · Datos simulados, no es alerta oficial</span>
+          </div>
+          <div class="demo-banner-actions" role="group" aria-label="Escenarios de ejemplo">
+            ${botones.map(b => `
+              <button type="button" class="demo-pill-btn demo-pill-${b.id}${active === b.id ? ' is-active' : ''}" data-demo-id="${b.id}" aria-pressed="${active === b.id}">
+                ${b.label}
+              </button>
+            `).join('')}
+            <button type="button" class="demo-pill-btn demo-pill-exit" data-demo-exit="1">Salir</button>
+          </div>
+        `;
+        el.querySelectorAll('[data-demo-id]').forEach(btn => {
+          btn.onclick = () => enterDemoScenario(btn.getAttribute('data-demo-id'));
+        });
+        const exitBtn = el.querySelector('[data-demo-exit]');
+        if (exitBtn) exitBtn.onclick = () => exitDemoScenario();
+        if (isKiosco) el.classList.add('demo-banner-kiosco');
+      }
+
+      function renderDemoControls() {
+        const btnOpen = document.getElementById('btnOpenDemo');
+        if (btnOpen) {
+          const isActive = ui.demoScenario !== null;
+          btnOpen.classList.toggle('active-toggle', isActive);
+          btnOpen.classList.toggle('demo-active', isActive);
+          btnOpen.setAttribute('aria-pressed', String(isActive));
+          const lbl = btnOpen.querySelector('.demo-trigger-label');
+          if (lbl) lbl.textContent = isActive ? 'Ejemplo activo' : 'Ver ejemplo';
+        }
+        renderDemoBannerInto(document.getElementById('demoBanner'), false);
+        renderDemoBannerInto(document.getElementById('kioscoDemoBanner'), true);
+      }
 
       /* ------------------------------------------------------------------------
          6. CONTROL DE PERMISOS Y ENRUTAMIENTO POR HASH
@@ -830,7 +939,13 @@
         topbar.setAttribute('data-live-fallback', '');
         topbar.textContent = formatActualizadoTopbar();
         const tagDemo = document.getElementById('demoTag');
-        if (tagDemo) tagDemo.textContent = (ALMACEN && ALMACEN.configurado) ? 'Datos del servidor' : 'Datos de ejemplo';
+        if (tagDemo) {
+          tagDemo.textContent = ui.demoScenario !== null
+            ? 'Modo demostración activo'
+            : ((ALMACEN && ALMACEN.configurado) ? 'Datos del servidor' : 'Datos de ejemplo');
+          tagDemo.classList.toggle('is-active', ui.demoScenario !== null);
+        }
+        renderDemoControls();
         const worstRain = getWorstRainState();
         document.getElementById('topbarMobileStatus').innerHTML = statePill(worstRain, 'rain');
 
@@ -2934,7 +3049,10 @@
               <div>
                 <p class="help-text"><strong>Sin internet se muestra el último dato guardado en este equipo</strong> y la hora en que se descargó.</p>
                 <p class="help-text">No podrá enviar lecturas ni ver cambios nuevos hasta recuperar señal. También puede pedir el archivo impreso en la junta de vecinos.</p>
-                <button type="button" id="btnResetDemoData" class="mt-8">Restablecer datos de ejemplo</button>
+                <div class="demo-help-actions mt-8">
+                  <button type="button" id="btnHelpOpenDemo" class="btn-primary">Visualizar datos de ejemplo</button>
+                  <button type="button" id="btnResetDemoData">Restablecer datos de ejemplo</button>
+                </div>
               </div>
               <div class="help-visual-box">
                 <svg width="240" height="200" viewBox="0 0 240 200" role="img" aria-label="Teléfono sin señal">
@@ -3346,6 +3464,7 @@
       }
 
       function renderKiosco() {
+        renderDemoControls();
         const ordenadas = estacionesKiosco();
         const total = ordenadas.length;
         const paginas = Math.max(1, Math.ceil(total / 3));
@@ -3854,7 +3973,14 @@
           b.onclick = () => quitarPunto(b.dataset.delPoint);
         });
 
-        /* Ayuda › Reset demo */
+        /* Ayuda › Visualizar datos de ejemplo + Reset demo */
+        const btnHelpDemo = document.getElementById('btnHelpOpenDemo');
+        if (btnHelpDemo) {
+          btnHelpDemo.onclick = () => {
+            enterDemoScenario('ambar');
+            navigate('ahora', 'lluvia');
+          };
+        }
         const btnResetDemo = document.getElementById('btnResetDemoData');
         if (btnResetDemo) {
           btnResetDemo.onclick = () => {
@@ -5085,8 +5211,62 @@
         });
       }
 
+      function initDemoMount() {
+        const topbarRight = document.querySelector('.topbar-right');
+        const fontBtn = document.getElementById('btnFontToggle');
+        if (topbarRight && !document.getElementById('btnOpenDemo')) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.id = 'btnOpenDemo';
+          btn.className = 'topbar-btn demo-trigger-btn';
+          btn.setAttribute('aria-pressed', 'false');
+          btn.setAttribute('title', 'Visualizar datos de ejemplo (Ctrl+Shift+D)');
+          btn.innerHTML = `<svg class="demo-trigger-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg><span class="demo-trigger-label">Ver ejemplo</span>`;
+          btn.addEventListener('click', () => toggleDemoScenario('ambar'));
+          if (fontBtn) topbarRight.insertBefore(btn, fontBtn);
+          else topbarRight.appendChild(btn);
+        }
+
+        const mainPanel = document.getElementById('mainPanel');
+        if (mainPanel && mainPanel.parentNode && !document.getElementById('demoBanner')) {
+          const banner = document.createElement('div');
+          banner.id = 'demoBanner';
+          banner.className = 'demo-banner hidden';
+          banner.setAttribute('role', 'region');
+          banner.setAttribute('aria-label', 'Control de modo demostración');
+          mainPanel.parentNode.insertBefore(banner, mainPanel);
+        }
+
+        const kioscoOverlay = document.getElementById('kioscoOverlay');
+        if (kioscoOverlay && !document.getElementById('kioscoDemoBanner')) {
+          const kBanner = document.createElement('div');
+          kBanner.id = 'kioscoDemoBanner';
+          kBanner.className = 'demo-banner demo-banner-kiosco hidden';
+          kBanner.setAttribute('role', 'region');
+          kBanner.setAttribute('aria-label', 'Control de modo demostración en kiosco');
+          const kioscoGrid = document.getElementById('kioscoGrid');
+          if (kioscoGrid) kioscoOverlay.insertBefore(kBanner, kioscoGrid);
+          else kioscoOverlay.appendChild(kBanner);
+        }
+
+        const tagDemo = document.getElementById('demoTag');
+        if (tagDemo) {
+          tagDemo.setAttribute('role', 'button');
+          tagDemo.setAttribute('tabindex', '0');
+          tagDemo.setAttribute('title', 'Activar o desactivar visualización de datos de ejemplo');
+          tagDemo.addEventListener('click', () => toggleDemoScenario('ambar'));
+          tagDemo.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleDemoScenario('ambar');
+            }
+          });
+        }
+      }
+
       function init() {
         initFontToggle();
+        initDemoMount();
 
         document.getElementById('brandBtn').addEventListener('click', () => navigate('ahora', 'lluvia'));
         document.getElementById('btnFooterHelp').addEventListener('click', () => navigate('ayuda', 'estados'));
@@ -5116,6 +5296,11 @@
         });
 
         document.addEventListener('keydown', e => {
+          if (e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+            e.preventDefault();
+            toggleDemoScenario('ambar');
+            return;
+          }
           if (e.key === 'Escape') {
             if (ui.kioscoActive) closeKiosco();
             else if (ui.sheetType) closeSheet();
@@ -5203,9 +5388,14 @@
         if (ALMACEN && ALMACEN.configurado && typeof ALMACEN.traer === 'function') {
           ALMACEN.traer().then(remoto => {
             if (remoto && Array.isArray(remoto.stations) && remoto.stations.length > 0) {
-              state = migrarTiemposEstado(remoto);
-              if (typeof ALMACEN.guardarLocal === 'function') ALMACEN.guardarLocal(state);
-              renderAll();
+              const migrado = migrarTiemposEstado(remoto);
+              if (typeof ALMACEN.guardarLocal === 'function') ALMACEN.guardarLocal(migrado);
+              if (ui.demoScenario !== null) {
+                realStateBackup = migrado;
+              } else {
+                state = migrado;
+                renderAll();
+              }
             }
           });
         }
@@ -5214,6 +5404,12 @@
         revisarCierreDiarioAutomatico({ forzarHoy: false });
 
         parseHash();
+        try {
+          const demoParam = (new URLSearchParams(window.location.search).get('demo') || '').toLowerCase();
+          if (isValidDemoId(demoParam)) {
+            enterDemoScenario(demoParam);
+          }
+        } catch (e) {}
         ui.firmaTiempos = estadoFirmaActual();
         ui.kioscoMinuto = new Date().getMinutes();
         tickReloj(true);

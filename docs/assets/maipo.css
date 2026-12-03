@@ -1495,3 +1495,202 @@
       text-align: center;
     }
 
+    /* ==========================================================================
+       MODO DEMOSTRACIÓN (VISUALIZAR DATOS DE EJEMPLO · 100 % EN MEMORIA)
+       ========================================================================== */
+    .demo-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 0 14px;
+    }
+    .demo-trigger-btn.demo-active {
+      background-color: #6D4004;
+      border-color: #F6E3B8;
+      color: #FFFFFF;
+    }
+    .demo-trigger-icon {
+      flex-shrink: 0;
+    }
+
+    .demo-tag {
+      cursor: pointer;
+    }
+    .demo-tag:hover {
+      background-color: #EFD293;
+    }
+    .demo-tag.is-active {
+      background-color: #6D4004;
+      color: #FFFFFF;
+      border-color: #6D4004;
+    }
+
+    .demo-help-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .demo-banner {
+      flex-shrink: 0;
+      background-color: #10252E;
+      color: #FFFFFF;
+      border-bottom: 2px solid #F0C169;
+      padding: 6px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+    .demo-banner.hidden {
+      display: none;
+    }
+    .demo-banner-kiosco {
+      border: 2px solid #F0C169;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      padding: 8px 16px;
+    }
+    .demo-banner-text {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+    .demo-banner-badge {
+      display: inline-block;
+      background-color: #F6E3B8;
+      color: #3D2200;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .demo-banner-sub {
+      font-size: 14px;
+      color: #E2EEF1;
+      font-weight: 600;
+    }
+    .demo-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .demo-pill-btn {
+      min-height: 36px;
+      min-width: 0;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 8px;
+      background-color: #1A3744;
+      color: #FFFFFF;
+      border: 2px solid #7A97A3;
+      white-space: nowrap;
+    }
+    .demo-pill-btn:hover {
+      background-color: #264B5C;
+      border-color: #FFFFFF;
+    }
+    .demo-pill-normal.is-active {
+      background-color: var(--verde);
+      border-color: #7FD0A5;
+      color: #FFFFFF;
+    }
+    .demo-pill-ambar.is-active {
+      background-color: #8A5200;
+      border-color: #F0C169;
+      color: #FFFFFF;
+    }
+    .demo-pill-rojo.is-active {
+      background-color: var(--rojo);
+      border-color: #F4A794;
+      color: #FFFFFF;
+    }
+    .demo-pill-exit {
+      background-color: transparent;
+      border-color: #AEC3C9;
+      color: #FFFFFF;
+    }
+    .demo-pill-exit:hover {
+      background-color: #264B5C;
+      border-color: #FFFFFF;
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        padding: 0 8px;
+        gap: 6px;
+      }
+      .topbar-left {
+        gap: 6px;
+        min-width: 0;
+      }
+      .brand-mark {
+        font-size: 16px;
+        padding: 0 2px;
+        min-width: 0;
+        gap: 4px;
+      }
+      .brand-mark .icon-24 {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+      .topbar-mobile-status .state-pill {
+        padding: 2px 7px;
+        font-size: 12px;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .topbar-right {
+        gap: 6px;
+      }
+      .topbar-right .topbar-btn {
+        min-height: 40px;
+        min-width: 40px;
+        padding: 0 8px;
+        font-size: 13px;
+      }
+      .demo-trigger-btn {
+        min-height: 40px;
+        min-width: 0;
+        padding: 0 9px;
+        font-size: 13px;
+        gap: 4px;
+      }
+      .demo-trigger-icon {
+        display: none;
+      }
+      .demo-banner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 8px 10px;
+      }
+      .demo-banner-sub {
+        display: none;
+      }
+      .demo-banner-actions {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        width: 100%;
+      }
+      .demo-pill-btn {
+        min-height: 40px;
+        padding: 0 4px;
+        font-size: 14px;
+        width: 100%;
+      }
+    }
+
